@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>净利润计算器</title>
+    <style>
+        /* CSS 样式：苹果 iOS 玻璃风格 */
+        :root {
+            /* 定义颜色变量 */
+            --primary-color: #007aff; /* 苹果蓝 */
+            --background-gradient: linear-gradient(135deg, #e0f2f7, #c1e4ed); /* 柔和背景 */
+            --card-background: rgba(255, 255, 255, 0.7); /* 半透明白 */
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --border-color: rgba(255, 255, 255, 0.4); /* 卡片边框 */
+            --text-color: #333;
+            --label-color: #555;
+            --accent-green: #28a745;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--background-gradient); /* 整个页面的背景渐变 */
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px 15px; /* 增加上下边距 */
+            display: flex; /* 居中内容 */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* 确保内容撑满屏幕高度 */
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background: transparent; /* 容器本身透明，让背景渐变显示 */
+            border-radius: 20px; /* 更大的圆角 */
+            overflow: hidden; /* 防止子元素溢出圆角 */
+        }
+
+        h1 {
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--text-color);
+            font-weight: 700;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); /* 标题柔和阴影 */
+        }
+
+        /* 玻璃卡片样式 */
+        .glass-card {
+            background: var(--card-background);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px; /* 卡片间距 */
+            box-shadow: 0 4px 20px var(--shadow-color);
+            border: 1px solid var(--border-color); /* 浅色边框增加质感 */
+            backdrop-filter: blur(10px) saturate(180%); /* 核心的玻璃模糊效果 */
+            -webkit-backdrop-filter: blur(10px) saturate(180%); /* Safari 兼容 */
+        }
+
+        .form-group {
+            margin-bottom: 18px; /* 增加输入组间距 */
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--label-color);
+            font-weight: 600; /* 更粗的标签字体 */
+            font-size: 0.95em;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 14px; /* 更大的内边距 */
+            border: 1px solid rgba(0,0,0,0.1); /* 柔和边框 */
+            border-radius: 10px; /* 圆角 */
+            font-size: 1em;
+            background-color: rgba(255, 255, 255, 0.8); /* 输入框背景微透明 */
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); /* 凹陷感 */
+            -webkit-appearance: none; /* 移除默认样式 */
+            appearance: none;
+            color: var(--text-color);
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2); /* 聚焦时的光晕效果 */
+        }
+
+        select {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23888"><path d="M7 10l5 5 5-5z"/></svg>'); /* 自定义下拉箭头 */
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3); /* 按钮阴影 */
+            transition: background-color 0.2s, transform 0.1s ease-out; /* 动画效果 */
+        }
+        button:active {
+            background-color: #005bb5; /* 点击时变暗 */
+            transform: translateY(1px); /* 轻微下沉 */
+        }
+
+        .results {
+            /* 结果卡片样式继承 glass-card */
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 1.05em;
+            border-bottom: 1px solid rgba(0,0,0,0.05); /* 结果行分隔线 */
+        }
+        .result-row:last-child {
+            border-bottom: none; /* 最后一行无下边框 */
+        }
+        .result-row .label {
+            color: var(--label-color);
+            font-weight: 500;
+        }
+        .result-row .value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        #net-profit-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--accent-green); /* 净利润突出显示 */
+        }
+        .disclaimer {
+            font-size: 0.85em;
+            color: #888;
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        /* 响应式调整，让在小屏幕上更舒适 */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            .container {
+                border-radius: 0; /* 小屏幕取消大圆角，铺满宽度 */
+            }
+            .glass-card {
+                border-radius: 12px;
+            }
+            h1 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>耳机产品净利润计算器</h1>
+
+        <div class="glass-card">
+            <div class="form-group">
+                <label for="enterpriseType">企业类型</label>
+                <select id="enterpriseType">
+                    <option value="general">一般纳税人</option>
+                    <option value="smallMicro">小微企业 (一般纳税人)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="salesAmount">含税销售总额</label>
+                <input type="number" id="salesAmount" placeholder="例如: 113000">
+            </div>
+
+            <div class="form-group">
+                <label for="costAmount">含税成本总额 (有进项发票)</label>
+                <input type="number" id="costAmount" placeholder="例如: 56500">
+            </div>
+
+            <div class="form-group">
+                <label for="otherExpenses">其他运营费用</label>
+                <input type="number" id="otherExpenses" placeholder="例如: 10000">
+            </div>
+            
+            <button id="calculateBtn">开始计算</button>
+        </div>
+
+        <div class="glass-card results">
+            <div class="result-row">
+                <span class="label">应纳增值税:</span>
+                <span class="value" id="vatPayable">¥ 0.00</span>
+            </div>
+            <div class="result-row">
+                <span class="label">附加税总额:</span>
+                <span class="value" id="surtaxes">¥ 0.00</span>
+            </div>
+            <div class="result-row">
+                <span class="label">税前利润:</span>
+                <span class="value" id="profitBeforeEIT">¥ 0.00</span>
+            </div>
+            <div class="result-row">
+                <span class="label">应纳企业所得税:</span>
+                <span class="value" id="enterpriseIncomeTax">¥ 0.00</span>
+            </div>
+            <div class="result-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(0,0,0,0.1);">
+                <span class="label">税后净利润:</span>
+                <span class="value" id="net-profit-value">¥ 0.00</span>
+            </div>
+             <div class="result-row">
+                <span class="label">净利润率:</span>
+                <span class="value" id="netProfitMargin">0.00 %</span>
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            注意：本计算器为估算工具，税率和政策基于通用情况，结果仅供参考，不构成专业税务建议。
+        </div>
+    </div>
+
+    <script>
+        // JavaScript 计算逻辑 (与之前相同，无需修改)
+        document.getElementById('calculateBtn').addEventListener('click', calculate);
+
+        function calculate() {
+            const enterpriseType = document.getElementById('enterpriseType').value;
+            const salesInclusive = parseFloat(document.getElementById('salesAmount').value) || 0;
+            const costInclusive = parseFloat(document.getElementById('costAmount').value) || 0;
+            const expenses = parseFloat(document.getElementById('otherExpenses').value) || 0;
+
+            const vatRate = 0.13;
+            const surtaxRate = 0.12;
+
+            const salesExclusive = salesInclusive / (1 + vatRate);
+            const outputVAT = salesExclusive * vatRate;
+            const costExclusive = costInclusive / (1 + vatRate);
+            const inputVAT = costExclusive * vatRate;
+            const currentVatPayable = outputVAT - inputVAT;
+
+            const surtaxes = Math.max(0, currentVatPayable) * surtaxRate;
+
+            const currentProfitBeforeEIT = salesExclusive - costExclusive - expenses - surtaxes;
+
+            let currentEnterpriseIncomeTax = 0;
+            if (currentProfitBeforeEIT > 0) {
+                if (enterpriseType === 'general') {
+                    currentEnterpriseIncomeTax = currentProfitBeforeEIT * 0.25;
+                } else { // smallMicro
+                    if (currentProfitBeforeEIT <= 1000000) {
+                        currentEnterpriseIncomeTax = currentProfitBeforeEIT * 0.025;
+                    } else if (currentProfitBeforeEIT <= 3000000) {
+                        currentEnterpriseIncomeTax = (1000000 * 0.025) + ((currentProfitBeforeEIT - 1000000) * 0.05);
+                    } else {
+                        currentEnterpriseIncomeTax = currentProfitBeforeEIT * 0.25;
+                    }
+                }
+            }
+            
+            const netProfit = currentProfitBeforeEIT - currentEnterpriseIncomeTax;
+            const netProfitMargin = (salesExclusive === 0) ? 0 : (netProfit / salesExclusive) * 100;
+
+            document.getElementById('vatPayable').textContent = `¥ ${currentVatPayable.toFixed(2)}`;
+            document.getElementById('surtaxes').textContent = `¥ ${surtaxes.toFixed(2)}`;
+            document.getElementById('profitBeforeEIT').textContent = `¥ ${currentProfitBeforeEIT.toFixed(2)}`;
+            document.getElementById('enterpriseIncomeTax').textContent = `¥ ${currentEnterpriseIncomeTax.toFixed(2)}`;
+            document.getElementById('net-profit-value').textContent = `¥ ${netProfit.toFixed(2)}`;
+            document.getElementById('netProfitMargin').textContent = `${netProfitMargin.toFixed(2)} %`;
+        }
+    </script>
+
+</body>
+</html>
